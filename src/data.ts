@@ -16,7 +16,7 @@ export type Category = { name: string; art: string; dishes: [name: string, note:
 export const menu: Category[] = [
   { name: 'House drinks', art: '/art/mexican-mocha.webp', dishes: [
     ['Mexican mocha', 'Spiced chocolate'],
-    ['Horchata latte', 'Rice milk'],
+    ['Horchata latte', 'Espresso with long-grain white rice, soaked, blended and strained with canela'],
     ['Brown shaken', 'Four shots, brown sugar, oat milk'],
     ['Café de olla latte', 'Spices, sugarcane'],
     ['Dulce de leche', 'Blended, no espresso']
@@ -29,8 +29,8 @@ export const menu: Category[] = [
   ] },
   { name: 'Matcha and tea', art: '/art/strawberry-matcha.webp', dishes: [
     ['Iced strawberry matcha', 'Strawberry cream'],
-    ['Matcha latte', 'Add vanilla cream'],
-    ['Chai latte', 'Add vanilla cream'],
+    ['Matcha latte', 'Matcha and milk'],
+    ['Chai latte', 'Spiced black tea and milk'],
     ['Remedios tea', 'Ginger, lemon, honey'],
     ['Berry hibiscus', 'Hibiscus tea, pineapple juice']
   ] },
@@ -54,16 +54,17 @@ export const picks: Pick[] = [
   { name: 'Latte', note: 'Poured by hand', art: '/art/latte.webp' },
   { name: 'Berry hibiscus', note: 'Hibiscus tea, pineapple juice', art: '/art/berry-hibiscus.webp' },
   { name: 'Stacked club', note: 'Ham, turkey, bacon, avocado', art: '/art/stacked-club.webp' },
-  { name: 'Horchata latte', note: 'Rice milk', art: '/art/horchata.webp' },
+  { name: 'Horchata latte', note: 'Espresso with long-grain white rice, soaked, blended and strained with canela', art: '/art/horchata.webp' },
   { name: 'Iced latte', note: 'Whipped cream and crumble', art: '/art/caramel-crumble.webp' }
 ];
 
 // Posts on @citas_cafe, shown with Instagram's own embed. To swap one, paste the code from its link.
-export const posts = [
-  { id: 'Dgq4xJVxeP-', dish: 'Iced lattes with crumble' },
-  { id: 'DblhTHRigXn', dish: 'Latte art' },
-  { id: 'DgsqmrhRj5j', dish: 'Iced latte by the sage wall' },
-  { id: 'DbzSAJ8Rtm_', dish: 'Cold foam and cinnamon' },
-  { id: 'DboTsKovZyV', dish: 'Grilled cheese' },
-  { id: 'DgftVcTRezY', dish: 'Peppermint drinks' }
+/** tall: how high Instagram draws the post for its width, when it is not the usual 5:4 picture. Holding that space keeps the page from jumping. */
+export const posts: { id: string; dish: string; art: string; tall?: string }[] = [
+  { id: 'Dgq4xJVxeP-', dish: 'Iced lattes with crumble', art: 'caramel-crumble', tall: 'calc(112.5cqw + 208px)' },
+  { id: 'DblhTHRigXn', dish: 'Latte art', art: 'latte', tall: 'calc(133.7cqw + 180px)' },
+  { id: 'DgsqmrhRj5j', dish: 'Iced latte by the sage wall', art: 'horchata' },
+  { id: 'DbzSAJ8Rtm_', dish: 'Cold foam and cinnamon', art: 'mexican-mocha' },
+  { id: 'DboTsKovZyV', dish: 'Grilled cheese', art: 'stacked-club' },
+  { id: 'DgftVcTRezY', dish: 'Peppermint drinks', art: 'strawberry-matcha' }
 ];

@@ -2,175 +2,200 @@
 const PICS = {};
 const pic = (name, w, h, draw, o = {}) => { PICS[name] = { w, h, k: 1.375, seed: 7, paper: PAPER, draw, ...o }; };
 
-function logo(x, y, r, c = '#6b4630') {
-  const L = (p, w = 0.022) => ink(at(p, x, y, r / 100), Math.max(0.9, r * w), { c, wob: 0.3, gap: 0, over: 0, a: 0.9 });
-  ink(round(x, y - r * 0.24, r * 0.4, r * 0.4, 0, 0.02), Math.max(0.8, r * 0.018), { c, wob: 0.3, closed: true, gap: 0, over: 0 });
-  L('0 -52, 9 -47, 8 -37, 0 -33, -8 -38, -8 -47, 0 -52'); L('2 -51, -2 -43, 1 -34');
-  L('0 -8, -4 -20, -14 -27, -26 -28, -23 -17, -13 -9, 0 -8'); L('0 -8, 5 -21, 15 -28, 26 -28, 23 -16, 12 -9, 0 -8'); L('0 -9, 1 2, 0 12'); L('1 4, 9 -2, 13 2, 6 7, 1 7'); L('0 8, -8 4, -12 8, -5 12, 0 11');
-  g.save(); g.fillStyle = c; g.globalAlpha = 0.92; g.font = `${r * 0.33}px Gilda`; g.textAlign = 'center'; g.translate(x, y + r * 0.45); g.rotate(rnd(-0.02, 0.02)); g.fillText('Citas Cafe', 0, 0); g.restore();
-  ink([[x - r * 0.42, y + r * 0.6], [x, y + r * 0.61], [x + r * 0.42, y + r * 0.59]], 1, { c, a: 0.4, gap: 2, wob: 0.4 });
+/** The flower with a coffee bean for a head, in its double ring. */
+function mark(x, y, r, c = '#6b4630', k = 1) {
+  const L = (p, w = 0.05) => ink(at(p, x, y, r / 44), Math.max(0.8, r * w * k), { c, wob: 0.15, gap: 0, over: 0, a: 0.95, taper: 0.2 });
+  const O = (q, w) => ink(round(x, y, r * q, r * q, 0, 0.008, 14), Math.max(0.7, r * w * k), { c, wob: 0.15, closed: true, gap: 0, over: 0, a: 0.95 }); O(1, 0.045); O(0.9, 0.028);
+  L('0 -32, 9 -27, 9 -17, 1 -12, -8 -17, -9 -26, 0 -32'); L('4 -30, -2 -23, 2 -14');
+  L('0 11, -4 -2, -14 -10, -27 -10, -25 1, -14 10, 0 11'); L('-24 -7, -12 1, -2 9'); L('0 11, 5 -3, 15 -11, 27 -11, 25 1, 13 10, 0 11'); L('24 -8, 12 1, 2 9'); L('0 10, 1 22, 0 33'); L('1 24, 9 17, 15 20, 9 26, 1 27'); L('0 31, -8 25, -14 28, -7 34, 0 33');
 }
-/** Their takeaway cup: rolled rim, two ridges at the shoulder, a step at the foot. */
-function cup(x, y, R, h, { fill, deep, top, line = 0, tilt = 0, sticker = true, after }) {
-  const b = R * 0.71, side = s => [[R, 0], [R * 0.985, 12], [R * 0.93, 22], [R * 0.945, 40], [R * 0.93, 54], [R * 0.885, 62], [R * 0.9, 78], [R * 0.875, 96], [R * 0.83, h * 0.45], [R * 0.775, h * 0.72], [b * 1.02, h - 46], [b * 1.03, h - 24], [b * 0.95, h - 4]].map(([a, c]) => [s * a + gauss(1), c + gauss(1)]);
-  const l = side(-1), r = side(1), T = p => at(p, x, y, 1, tilt), foot = [[-b * 0.5, h + 9], [0, h + 12], [b * 0.5, h + 8]];
-  const body = [...l, ...foot, ...r.slice().reverse(), [R * 0.5, 9 + line], [0, 13 + line], [-R * 0.5, 9 + line]];
-  // shadow on the table first
-  wash(T(`${-b * 0.8} ${h - 4}, ${b} ${h - 8}, ${b + 90} ${h - 2}, ${b + 128} ${h + 12}, ${b + 60} ${h + 26}, ${-b * 0.4} ${h + 22}`), '#a88d74', { a: 0.5, bleed: 6, pool: 0.1 });
-  lift(T(body));
-  wash(T(body), fill, { a: 0.95, bleed: 2.2, layers: 12, bloom: 4, dry: 0.16 });
-  wash(T([[R * 0.3, 20], [R * 0.86, 14], ...r.slice(4), [b * 0.3, h + 8], [b * 0.55, h * 0.7], [R * 0.5, h * 0.4]]), deep, { a: 0.55, bleed: 7, pool: 0.15 });
-  if (after) { g.save(); poly(g, curve(T(body), true, 9)); g.clip(); after(T, R, h, b); g.restore(); }
-  if (sticker) {
-    const s = R * 0.55, sx = rnd(-8, 5), sy = h * 0.53, [px, py] = T([[sx, sy]])[0], c = round(px, py, s, s * 1.02, 0, 0.018, 14);
-    lift(c, '#fffcf6', 0.6); wash([[px + s * 0.2, py - s * 0.95], [px + s * 0.95, py - s * 0.2], [px + s * 0.75, py + s * 0.7], [px + s * 0.1, py + s], [px + s * 0.6, py + s * 0.2]], '#d8c6b0', { a: 0.45, bleed: 3, pool: 0 });
-    ink(c, 1.3, { closed: true, a: 0.5 }); logo(px, py, s * 0.94);
-  }
-  sketch(T(l), 2.5, { gap: 0.25 }); sketch(T(r), 2.9, { gap: 0.15 }); ink(T([l[12], ...foot, r[12]]), 2.4);
-  ink(T(arc(0, h - 30, b * 1.02, 12, 2.9, 0.4)), 1.2, { a: 0.45, gap: 1 });
-  for (const [yy, k] of [[24, 0.93], [60, 0.89], [95, 0.87]]) ink(T(arc(0, yy, R * k, 11, 2.95, rnd(0.2, 1.1))), 1.3, { a: 0.5, gap: 0.9 });
-  white(T([[-R * 0.74, 104], [-R * 0.7, h * 0.42], [-R * 0.62, h * 0.72]]), 7, 0.55); white(T([[-R * 0.6, 112], [-R * 0.585, h * 0.3]]), 3, 0.5); white(T([[R * 0.72, h * 0.6], [R * 0.67, h * 0.8]]), 3, 0.5);
-  if (top) top(T, R, h);
-}
-const rim = (T, R) => { ink(T(arc(0, 0, R * 1.02, 12, 0.05, 3.1)), 2.6, { gap: 0.2 }); ink(T(arc(0, 0, R * 1.02, 11, 3.2, 6.2)), 1.6, { a: 0.65, gap: 0.5 }); ink(T(arc(0, 6, R * 1.0, 12, 0.15, 3)), 1, { a: 0.5, gap: 1 }); white(T(arc(0, 1, R * 0.97, 11, 2.1, 2.8)), 2.4); };
-/** Where cubes press on the wall you see small dark gaps, not cubes. */
-const iceGaps = (T, R, y0, y1, c, n = 24) => { for (let i = 0; i < n; i++) { const y = rnd(y0, y1), x = rnd(-0.8, 0.8) * R, k = rnd(6, 15); wash(T(at(`${-k} ${-k * 0.2}, ${-k * 0.1} ${-k * 0.55}, ${k} ${-k * 0.1}, ${k * 0.2} ${k * 0.4}`, x, y, 1, rnd(-0.9, 0.9))), c, { a: rnd(0.4, 0.85), bleed: 1.4, layers: 5, bloom: 0 }); } };
+const word = (x, y, size, c) => { for (let i = 0; i < 40; i++) rnd(); handName(g, x, y, size, c); };
+function logo(x, y, r, c = '#6b4630') { mark(x, y - r * 0.24, r * 0.42, c); word(x, y + r * 0.5, r * 0.36, c); ink([[x - r * 0.42, y + r * 0.66], [x, y + r * 0.67], [x + r * 0.42, y + r * 0.655]], Math.max(0.6, r * 0.02), { c, a: 0.5, gap: 0, wob: 0.2 }); }
 
-function table(y, c = '#dcb988') {
-  wash([[-30, y + 20], [150, y + 4], [330, y - 4], [520, y + 2], [670, y + 14], [660, 820], [-20, 820]], c, { a: 0.62, bleed: 9, dry: 0.4, bloom: 5 });
-  for (let i = 0; i < 13; i++) { const yy = y + 22 + i * rnd(9, 13) + rnd(-3, 3), x = rnd(-20, 380); stroke([[x, yy], [x + rnd(70, 150), yy + rnd(-5, 5)], [x + rnd(170, 330), yy + rnd(-7, 7)]], '#b98a55', rnd(2, 5), { a: 0.32, dry: 0.9 }); }
-  ink([[rnd(6, 40), y + 14], [190, y + 1], [400, y - 4], [rnd(570, 620), y + 8]], 1.6, { a: 0.5, gap: 0.8 });
-}
-/** Loose patch of their sage wall with the uneven wood slats. */
-function wall(x0, x1, y1, slats = [], c = '#9fb7a2') {
-  wash([[x0 + 14, 60], [(x0 + x1) / 2, 34], [x1 - 6, 52], [x1 + 8, y1 * 0.5], [x1 - 10, y1], [(x0 + x1) / 2, y1 + 10], [x0 - 6, y1 - 8], [x0 + 6, y1 * 0.45]], c, { a: 0.72, bleed: 11, bloom: 6, dry: 0.36 });
-  for (let i = 0; i < 7; i++) { const y = rnd(70, y1 - 20); stroke([[rnd(x0, x0 + 40), y], [(x0 + x1) / 2, y + rnd(-14, 14)], [x1 - rnd(0, 50), y + rnd(-10, 10)]], '#7f9c86', rnd(14, 30), { a: 0.13, dry: 1 }); }
-  for (const [x, len, w = 11] of slats) { const e = rnd(-3, 3); stroke([[x, 44 + rnd(0, 14)], [x + e, len * 0.5], [x + e * 0.4, len]], '#a77c4c', w, { a: 0.72, dry: 0.12 }); ink([[x + w * 0.55, 48], [x + w * 0.55 + e, len * 0.5], [x + w * 0.5 + e * 0.4, len]], 1.5, { a: 0.65 }); ink([[x - w * 0.5, len], [x + w * 0.6, len + 1]], 1.4, { over: 0, a: 0.7 }); }
-}
-const crumbs = (x, y, r, c, n) => spatter(x, y, r, c, n, 3.6);
-function cream(T, R, kind) {
-  const s = `${-R * 0.99} 2, ${-R * 0.93} -22, ${-R * 0.66} -35, ${-R * 0.5} -56, ${-R * 0.18} -62, ${-R * 0.06} -84, ${R * 0.13} -101, ${R * 0.21} -84, ${R * 0.42} -60, ${R * 0.68} -48, ${R * 0.8} -24, ${R * 0.97} -8, ${R * 0.6} 12, 0 17, ${-R * 0.6} 13`;
-  lift(T(s), '#fffdf7');
-  for (const p of [`${-R * 0.8} -14, ${-R * 0.3} -24, ${R * 0.1} -14, ${R * 0.5} -24, ${R * 0.86} -10`, `${-R * 0.4} -44, 0 -36, ${R * 0.4} -44`, `${R * 0.08} -88, ${R * 0.16} -68, ${R * 0.4} -54`]) stroke(T(p), '#cdb8a0', 13, { a: 0.36, dry: 0.7 });
-  wash(T(`${R * 0.2} -80, ${R * 0.68} -46, ${R * 0.96} -8, ${R * 0.5} 8, ${R * 0.55} -28`), '#c2ab95', { a: 0.4, bleed: 6, pool: 0 });
-  sketch(T(s.split(',').slice(0, 12).join(',')), 2.2, { gap: 0.4 });
-  for (const p of [`${-R * 0.62} -34, ${-R * 0.3} -26, ${R * 0.02} -34, ${R * 0.18} -48`, `${-R * 0.12} -62, ${R * 0.1} -56, ${R * 0.34} -58`, `${R * 0.2} -22, ${R * 0.46} -14, ${R * 0.7} -26`]) ink(T(p), 1.4, { a: 0.55, gap: 0.5 });
-  if (kind === 'cocoa') for (const [a, b, r, n] of [[-0.55, -30, 30, 34], [0.1, -88, 17, 34], [0.35, -52, 34, 46], [-0.1, -46, 40, 40], [0.7, -22, 20, 20]]) { const [q] = T([[R * a, b]]); spatter(q[0], q[1], r, '#5a2d18', n, 3.4); }
-  if (kind === 'crumble') for (let i = 0; i < 34; i++) { const a = rnd(-0.74, 0.74), k = rnd(5, 12), q = T([[R * a, -34 - 46 * (1 - Math.abs(a)) * rnd(0.2, 1.1)]])[0], p = round(q[0], q[1], k, k * 0.75, rnd(0, 3), 0.16, 6); lift(p, '#f3dcb6', 0.4); wash(p, i % 3 ? '#c47c37' : '#a35c24', { a: 0.9, bleed: 1.2, layers: 6, bloom: 1 }); ink(p, 1.1, { closed: true, a: 0.6 }); }
-}
+/** One petal, from the middle outwards. */
+const petal = (x, y, l, w, t, tone = '#d8cfc2') => { const p = at(`0 ${-w * 0.16}, ${l * 0.34} ${-w * 0.46}, ${l * 0.78} ${-w * 0.5}, ${l} ${-w * 0.06}, ${l * 0.8} ${w * 0.48}, ${l * 0.34} ${w * 0.42}, 0 ${w * 0.16}`, x, y, 1, t); body(p, tone, { base: '#fffefb', a: 0.38, line: 1.15, edge: 0.15, bleed: 1.2, layers: 6, bloom: 1, gap: 0.1 }); ink(at(`${l * 0.2} 0, ${l * 0.62} ${w * 0.05}`, x, y, 1, t), 0.7, { a: 0.35, over: 0 }); };
+function blossom(x, y, r, t = 0) { for (let i = 0; i < 5; i++) petal(x, y, r * rnd(0.92, 1.08), r * 0.92, t + i * 1.2566 + rnd(-0.08, 0.08)); dab(round(x, y, r * 0.2, r * 0.18), '#a9b86a', 0.9); for (let i = 0; i < 8; i++) { const a = rnd(0, 6.28), d = r * rnd(0.26, 0.46), q = [x + Math.cos(a) * d, y + Math.sin(a) * d]; ink([[x, y], q], 0.8, { a: 0.5, over: 0, wob: 0, c: '#8a7a3a' }); dab(round(...q, r * 0.055, r * 0.055), '#c98f2c', 1); } }
+/** Bud: cupped by its green base, which is the end of the twig. */
+function bud(x, y, r, t) { body(at(`0 ${-r * 0.42}, ${r * 0.7} ${-r * 0.56}, ${r * 1.4} ${-r * 0.1}, ${r * 1.3} ${r * 0.2}, ${r * 0.7} ${r * 0.56}, 0 ${r * 0.42}`, x, y, 1, t), '#e2d9c9', { base: '#fffefb', a: 0.5, line: 1.2 }); ink(at(`${r * 0.2} 0, ${r * 1.2} ${r * 0.05}`, x, y, 1, t), 0.8, { a: 0.45, over: 0 }); body(at(`${-r * 0.3} 0, 0 ${-r * 0.46}, ${r * 0.52} ${-r * 0.4}, ${r * 0.34} 0, ${r * 0.52} ${r * 0.4}, 0 ${r * 0.46}`, x, y, 1, t), '#7f9450', { base: '#e4e9bd', line: 1.1 }); }
+function mum(x, y, r) { for (const [n, k, w, tone, o] of [[17, 1, 0.3, '#c9bfb2', 0], [14, 0.76, 0.27, '#d8cfc2', 0.2], [10, 0.5, 0.24, '#e2dacd', 0.1]]) { for (let i = 0; i < n; i++) { const t = o + (i / n) * 6.283 + rnd(-0.07, 0.07); petal(x + Math.cos(t) * r * 0.08, y + Math.sin(t) * r * 0.07, r * k * rnd(0.9, 1.06), r * w, t, tone); } wash(round(x, y, r * k * 0.62, r * k * 0.6), '#a99a88', { a: 0.22, bleed: 3, pool: 0 }); } for (let i = 0; i < 6; i++) petal(x, y, r * 0.26, r * 0.17, i * 1.05, '#ead9a8'); }
+const leafAt = (x, y, l, w, t, c = '#7f9f5c') => { const s = `0 0, ${l * 0.3} ${-w * 0.5}, ${l * 0.7} ${-w * 0.42}, ${l} 0, ${l * 0.66} ${w * 0.46}, ${l * 0.28} ${w * 0.4}`; body(at(s, x, y, 1, t), c, { base: '#e3ebc4', line: 1.3 }); ink(at(`2 0, ${l * 0.5} ${w * 0.04}, ${l * 0.9} 0`, x, y, 1, t), 0.8, { a: 0.55, over: 0 }); };
+/** Their white jar. The branches start down inside the neck and run unbroken to the flowers; the stems of the two big ones do too. */
 function blossoms(x, y, k = 1) {
-  const P = s => at(s, x, y, k);
-  const jar = '-52 0, -40 14, -44 40, -78 86, -92 150, -84 206, -52 226, 4 230, 56 222, 84 196, 88 142, 70 84, 42 42, 40 14, 50 0, 4 -7';
-  wash(P('-60 214, 90 208, 170 220, 150 240, -20 244'), '#a88d74', { a: 0.45, bleed: 6, pool: 0.1 });
-  for (const s of ['4 0, 12 -50, 40 -94, 58 -116, 104 -140', '58 -116, 74 -150, 66 -176', '-6 0, -14 -60, -42 -110, -40 -150', '12 -50, -4 -88, 6 -124']) ink(P(s), 4 * k, { c: '#6b4a35', taper: 0.7 });
-  lift(P(jar), '#fdfaf4'); wash(P('20 -4, 44 6, 42 42, 72 86, 88 146, 82 200, 40 226, 10 226, 48 150, 26 60'), '#b9b1a8', { a: 0.55, bleed: 8, pool: 0.1 }); wash(P('-88 170, -40 200, 30 204, 60 220, -10 230, -66 222'), '#c8ae90', { a: 0.4, bleed: 6, pool: 0 });
-  sketch(P(jar), 2.2, { closed: true, gap: 0.4 }); ink(P(arcS(2, 3, 42, 8)), 1.4, { a: 0.5 });
-  for (const [a, b, r, m] of [[-42, -52, 38, 22], [104, -142, 13, 5], [66, -180, 11, 5], [40, -96, 17, 5], [-40, -154, 15, 5], [8, -128, 14, 5], [-8, -30, 24, 15]]) {
-    for (let i = 0; i < m; i++) { const t = (i / m) * 6.28 + rnd(-0.15, 0.15), q = r * rnd(0.8, 1.1), u = at(`0 0, ${q * 0.4} ${-q * 0.24}, ${q} ${-q * 0.1}, ${q * 0.92} ${q * 0.15}, ${q * 0.4} ${q * 0.2}`, x + a * k, y + b * k, k, t); lift(u, '#fffdf9', 0.5); wash(u, '#d9cfbf', { a: 0.42, bleed: 1.3, layers: 5, bloom: 1 }); ink(u, 1, { closed: true, a: 0.5, gap: 0.6 }); }
-    wash(round(x + a * k, y + b * k, r * 0.2 * k), '#cf9f3e', { a: 0.9, bleed: 1.2, layers: 6, bloom: 0 });
+  scaled(x, y, k, () => {
+    const jar = '-52 0, -40 14, -44 40, -78 86, -92 150, -84 206, -52 226, 4 230, 56 222, 84 196, 88 142, 70 84, 42 42, 40 14, 50 0, 4 -7';
+    wash('-70 208, 90 208, 170 218, 150 238, -20 246, -76 234', '#a88d74', { a: 0.5, bleed: 6, pool: 0.1 });
+    lift(jar, '#fdfaf4'); wash('20 -4, 44 6, 42 42, 72 86, 88 146, 82 200, 40 226, 10 226, 48 150, 26 60', '#b9b1a8', { a: 0.55, bleed: 8, pool: 0.1 }); wash('-88 170, -40 200, 30 204, 60 220, -10 230, -66 222', '#c8ae90', { a: 0.4, bleed: 6, pool: 0 });
+    const mouth = arc(0, 3, 44, 9, 0, 6.1, 13); wash(mouth, '#8a7763', { a: 0.6, bleed: 1.6, layers: 8 });
+    const br = '#7a543d'; twig('10 8, 12 -30, 26 -66, 46 -98, 70 -118, 106 -140', 6.5, 2.6, br); twig('46 -98, 66 -124, 76 -150, 67 -178', 3.8, 2, br); twig('-6 8, -4 -40, -18 -84, -38 -114, -40 -154', 6, 2.4, br); twig('12 -30, 4 -66, -4 -92, 8 -126', 4.2, 2.2, br); twig('-16 7, -24 -20, -40 -48', 4, 3, '#8a9a62'); twig('0 9, -2 -10, -8 -28', 3.6, 3, '#8a9a62');
+    sketch('-52 0, -40 14, -44 40, -78 86, -92 150, -84 206, -52 226, 4 230, 56 222, 84 196, 88 142, 70 84, 42 42, 40 14, 50 0', 2.2, { gap: 0.3 }); ink(arc(0, 3, 46, 9, 3.2, 6.2), 1.5, { a: 0.7 }); ink(arc(-1, 4, 47, 9, 0.1, 3.05), 2, { a: 0.85 });
+    for (const [a, b, r, m] of [[-42, -54, 38, 21], [106, -142, 14, 5], [67, -181, 12, 5], [48, -98, 17, 5], [-40, -157, 15, 5], [9, -130, 15, 5], [-8, -32, 25, 14]]) {
+      for (let i = 0; i < m; i++) { const t = (i / m) * 6.28 + rnd(-0.15, 0.15), q = r * rnd(0.8, 1.12), u = at(`0 0, ${q * 0.4} ${-q * 0.24}, ${q} ${-q * 0.1}, ${q * 0.92} ${q * 0.15}, ${q * 0.4} ${q * 0.2}`, a, b, 1, t); lift(u, '#fffdf9', 0.5); wash(u, '#d9cfbf', { a: 0.42, bleed: 1.3, layers: 5, bloom: 1 }); ink(u, 1.1, { closed: true, a: 0.55, gap: 0.6 }); }
+      wash(round(a, b, r * 0.2, r * 0.2), '#cf9f3e', { a: 0.9, bleed: 1.2, layers: 6, bloom: 0 });
+    }
+  });
+}
+
+function raspberry(x, y, k, r) {
+  const P = s => at(s, x, y, k, r); wash(at('-26 22, 6 32, 60 26, 74 34, 30 44, -22 38', x, y, k), '#7d5340', { a: 0.55, bleed: 3, pool: 0 }); body(P('-26 -12, -14 -28, 8 -30, 26 -16, 30 6, 18 26, -4 31, -24 18, -31 2'), '#a8213f', { base: '#f4b8be', line: 0 });
+  for (const [a, b] of [[-14, -20], [2, -23], [16, -17], [-23, -7], [-8, -8], [8, -9], [23, -3], [-24, 8], [-10, 6], [6, 6], [20, 11], [-14, 20], [1, 20], [13, 22]]) { const q = P([[a, b]])[0], s = 8.6 * k; body(round(...q, s, s * 0.95, 0, 0.05, 8), '#cf3a56', { base: '#f9cdd0', line: 1.1, edge: 0.1, bleed: 0.8, layers: 6, bloom: 1 }); dab(round(q[0] - s * 0.3, q[1] - s * 0.35, s * 0.24, s * 0.18), '#fff4f2', 0.9); }
+  sketch(P('-26 -12, -14 -29, 8 -31, 26 -17, 31 6, 19 27, -4 32, -25 19, -32 2'), 1.7, { closed: true, gap: 0.1 });
+}
+function blueberry(x, y, r) { wash([[x - r * 0.7, y + r * 0.8], [x + r, y + r * 0.6], [x + r * 2.3, y + r * 0.95], [x + r, y + r * 1.4], [x - r * 0.5, y + r * 1.25]], '#6d5a50', { a: 0.55, bleed: 3, pool: 0 }); body(round(x, y, r, r * 0.95), '#5a6f9e', { base: '#ccd5e6', line: 1.8, shade: [[[[x - r, y + r * 0.4], [x + r * 0.4, y + r * 0.5], [x + r, y - r * 0.4], [x + r, y + r], [x - r * 0.6, y + r]], '#2d3a66', { a: 0.6, bleed: 3 }]] }); const c = Array.from({ length: 10 }, (_, i) => { const t = (i / 10) * 6.283, q = r * (i % 2 ? 0.2 : 0.42); return [x + r * 0.2 + Math.cos(t) * q, y - r * 0.34 + Math.sin(t) * q * 0.72]; }); dab(c, '#26315a', 0.85); white([[x - r * 0.62, y - r * 0.1], [x - r * 0.46, y - r * 0.44]], r * 0.16, 0.8); }
+
+/** Cinnamon stick: a quill of bark, rolled in from both sides. */
+function canela(x, y, k, r) { const P = s => at(s, x, y, k, r); wash(P('-76 10, 0 16, 84 12, 104 18, 60 30, -66 28'), '#6b4a34', { a: 0.6, bleed: 3, pool: 0 }); body(P('-78 -11, 0 -14, 78 -11, 82 0, 78 12, 0 15, -78 12, -82 0'), '#b36b35', { base: '#f0d0a4', line: 2, shade: [[P('-80 4, 0 6, 80 3, 80 16, 0 19, -80 16'), '#6b3517', { a: 0.6, bleed: 3 }]] }); ink(P('-70 -3, 0 -5, 74 -2'), 1.6, { a: 0.7 }); ink(P('-64 -8, -20 -9, 30 -8'), 0.9, { a: 0.4 }); ink(P('-50 7, 10 9, 66 6'), 0.9, { a: 0.4 }); ink(P('78 -10, 72 -4, 77 0, 82 -5, 78 -10'), 1.3, { over: 0, gap: 0 }); ink(P('77 0, 72 6, 78 11'), 1.3, { over: 0, gap: 0 }); }
+
+/** Loose grains of rice. */
+const rice = grains => { for (const [x, y, r] of grains) { dab(at('-8 3, 0 6, 12 5, 6 8, -6 7', x, y, 1), '#7d5f44', 0.4); body(at('-10 0, -5 -3.6, 5 -3.4, 10 0, 5 3.4, -5 3.6', x, y, 1, r), '#efe6d2', { base: '#fffef9', a: 0.6, line: 1.2, edge: 0.1 }); } };
+/** A clay mug, seen from just above. side: which way the handle points. */
+function mug(x, y, R, h, side, { clay, deep, drink, band, belly = 1.06 }) {
+  const ry = R * 0.24, P = p => p.map(([a, b]) => [x + a * R * side, y + b * h]);
+  const ear = P([[0.92, 0.2], [1.24, 0.14], [1.52, 0.24], [1.58, 0.46], [1.42, 0.68], [1.14, 0.8], [0.9, 0.8]]); stroke(ear, deep, R * 0.27, { a: 0.95, dry: 0.12, mode: 'source-over' }); stroke(ear.map(([u, v]) => [u, v - R * 0.03]), clay, R * 0.18, { a: 0.95, dry: 0.3, mode: 'source-over' });
+  sketch(P([[0.94, 0.12], [1.28, 0.04], [1.62, 0.16], [1.7, 0.46], [1.5, 0.76], [1.16, 0.9], [0.9, 0.9]]), 2.2, { gap: 0.3 }); ink(P([[0.98, 0.29], [1.22, 0.24], [1.42, 0.32], [1.46, 0.47], [1.32, 0.62], [1.1, 0.7], [0.96, 0.7]]), 1.8, { gap: 0.4 });
+  const wall = P([[-1, 0], [-belly, 0.3], [-belly * 1.02, 0.55], [-0.94, 0.82], [-0.72, 0.99], [-0.3, 1.07], [0.3, 1.07], [0.72, 0.99], [0.94, 0.82], [belly * 1.02, 0.55], [belly, 0.3], [1, 0]]);
+  body(wall, clay, { base: '#fbead6', line: 2.4, gap: 0.3, bloom: 7, dry: 0.34, shade: [[[[x + R * 0.36, y], [x + R * 1.15, y], [x + R * 1.12, y + h * 0.7], [x + R * 0.6, y + h * 1.1], [x + R * 0.1, y + h * 1.1], [x + R * 0.5, y + h * 0.6]], deep, { a: 0.6, bleed: 7 }]],
+    inside: () => { for (const [t, w] of [[0.42, 9], [0.55, 4]]) stroke([[x - R * 1.1, y + h * t], [x - R * 0.4, y + h * (t + 0.09)], [x + R * 0.4, y + h * (t + 0.09)], [x + R * 1.1, y + h * t]], band, w, { a: 0.85, dry: 0.4, mode: 'source-over' }); for (let i = -4; i <= 4; i++) { const u = x + i * R * 0.24 + rnd(-3, 3), v = y + h * (0.3 + 0.07 * (1 - (i / 4.6) ** 2)); dab(round(u, v, rnd(3.4, 5), rnd(3.2, 4.4)), band, 0.9); } white([[x - R * 0.84, y + h * 0.2], [x - R * 0.88, y + h * 0.5], [x - R * 0.78, y + h * 0.78]], 7, 0.5); } });
+  const lip = round(x, y, R * 1.02, ry * 1.05, 0, 0.012, 16); lift(lip, '#fbead6', 0.4); wash(lip, clay, { a: 0.95, bleed: 1.4 }); const o = round(x, y + 3, R * 0.88, ry * 0.84, 0, 0.012, 16); lift(o, '#e6c79c', 0.4); wash(o, drink, { a: 0.98, bleed: 1.4, bloom: 6 }); wash(arc(x, y + 1, R * 0.86, ry * 0.8, 3.2, 6.2, 12), '#2a1409', { a: 0.4, bleed: 3, pool: 0 });
+  for (let i = 0; i < 9; i++) ink(round(x + rnd(-0.6, 0.3) * R, y + 4 + rnd(-0.3, 0.45) * ry, rnd(2, 4.4), rnd(1.2, 2.4)), 0.9, { closed: true, a: 0.5, c: '#f0cfa0' }); sketch(lip, 2.2, { closed: true, gap: 0.3 }); ink(o, 1.4, { closed: true, a: 0.6, gap: 0.6 });
+}
+/** Two cups of cafe de olla, close enough to touch. */
+pic('two-mugs', 640, 330, () => {
+  wash('84 270, 200 256, 440 258, 560 270, 574 284, 460 296, 200 297, 78 286', '#8a6a4c', { a: 0.5, bleed: 3.4, pool: 0.05 });
+  mug(218, 92, 88, 176, -1, { clay: '#c9764a', deep: '#8a4326', drink: '#5f341d', band: '#fbead0' });
+  mug(420, 104, 84, 166, 1, { clay: '#8fae98', deep: '#4f7463', drink: '#6d3d21', band: '#fdf6e6', belly: 1.1 });
+  canela(128, 288, 0.6, 0.06);
+}, { k: 1.6, seed: 91, paper: null });
+/** The round sticker off their cups, cut out so it can be peeled. */
+pic('sticker', 420, 420, () => {
+  const o = round(210, 210, 190, 190, 0, 0.01, 20); g.save(); poly(g, curve(o, true, 6)); g.clip(); g.fillStyle = '#e4ebdc'; g.fillRect(0, 0, W, H); wash(round(210, 210, 200, 200), '#6f9480', { a: 0.95, bleed: 1, bloom: 6, dry: 0.3 }); const face = round(210, 210, 171, 171, 0, 0.012, 20); lift(face, '#fffdf7', 0.6); wash('300 70, 370 150, 376 250, 320 340, 230 378, 310 300, 330 190', '#d8ccb6', { a: 0.35, bleed: 9, pool: 0 }); g.restore();
+  ink(face, 2, { closed: true, a: 0.7, gap: 0.5 }); logo(210, 208, 158);
+}, { k: 1.8, seed: 23, paper: null });
+
+// ---------- food, from photos of the real plates ----------
+/** Measured by eye off the photo, then fitted to the card. */
+const fit = (sx, ox, sy, oy) => s => pts(s).map(([x, y]) => [x * sx + ox, y * sy + oy]);
+function wood(c = '#dcbd90') {
+  wash('-20 -20, 320 -26, 660 -20, 664 400, 660 820, 320 826, -20 820, -26 400', c, { a: 0.62, bleed: 6, bloom: 8, dry: 0.36 });
+  for (let i = 0; i < 26; i++) { const y = -10 + i * 33 + rnd(-8, 8), x = rnd(-60, 200); ink([[x, y], [x + 130, y + rnd(-7, 7)], [x + 260, y + rnd(-9, 9)], [x + rnd(330, 520), y + rnd(-8, 8)]], rnd(1, 2), { c: '#a5784a', a: 0.34, gap: 0.8, taper: 0.4 }); if (i % 3 === 0) stroke([[x + 40, y + 12], [x + 200, y + 9], [x + rnd(300, 420), y + 14]], '#b1834c', rnd(4, 9), { a: 0.18, dry: 1 }); }
+}
+function plate(x, y, a, b) {
+  wash(round(x + 10, y + 20, a * 1.01, b * 1.02, 0, 0.005, 18), '#7d6248', { a: 0.55, bleed: 7, pool: 0 });
+  const o = round(x, y, a, b, 0, 0.006, 20); lift(o, '#fefcf8', 0.4);
+  g.save(); poly(g, curve(o, true, 8)); g.clip(); wash(round(x + a * 0.1, y + b * 0.12, a * 0.98, b * 0.96), '#d9d3ca', { a: 0.4, bleed: 8, pool: 0.2 }); lift(round(x - 2, y - 3, a * 0.86, b * 0.84), '#fdfbf6', 2); wash(round(x + 4, y + 8, a * 0.84, b * 0.8), '#e4ddd2', { a: 0.4, bleed: 9, pool: 0 }); g.restore();
+  sketch(o, 2.3, { closed: true, gap: 0.1 }); ink(arc(x, y - 1, a * 0.87, b * 0.85, 0.25, 2.7, 12), 1.2, { a: 0.42, gap: 0.3 }); ink(arc(x, y - 1, a * 0.87, b * 0.85, 3.5, 4.6, 9), 1, { a: 0.3 });
+}
+/** Half a cherry tomato lying on its back, pressed into whatever is under it. */
+function tomato([x, y], a, b, r) {
+  const P = s => at(s, x, y, 1, r), o = P(`${-a} 1, ${-a * 0.78} ${-b * 0.66}, ${-a * 0.2} ${-b * 0.98}, ${a * 0.46} ${-b * 0.86}, ${a * 0.94} ${-b * 0.34}, ${a} ${b * 0.2}, ${a * 0.64} ${b * 0.78}, 0 ${b}, ${-a * 0.68} ${b * 0.72}`);
+  wash(P(`${-a * 0.9} ${b * 0.3}, 0 ${b * 0.8}, ${a} ${b * 0.2}, ${a * 1.08} ${b * 0.7}, ${a * 0.3} ${b * 1.32}, ${-a * 0.7} ${b * 1.16}`), '#48561c', { a: 0.75, bleed: 2.4, pool: 0 });
+  body(o, '#d8432f', { base: '#f6cdb4', line: 0, shade: [[P(`${-a} ${b * 0.2}, 0 ${b * 0.62}, ${a} ${b * 0.1}, ${a} ${b}, 0 ${b * 1.1}, ${-a} ${b}`), '#9c2018', { a: 0.6, bleed: 3 }]] });
+  const face = P(`${-a * 0.78} -2, ${-a * 0.5} ${-b * 0.62}, 0 ${-b * 0.76}, ${a * 0.56} ${-b * 0.58}, ${a * 0.8} ${-b * 0.06}, ${a * 0.4} ${b * 0.4}, ${-a * 0.3} ${b * 0.42}`); wash(face, '#f08a55', { a: 0.6, bleed: 2, mode: 'source-over', pool: 0 }); ink(face, 1.1, { closed: true, a: 0.45, c: '#8c2a1c', gap: 0.5 });
+  for (const s of [-1, 1]) { const cy = s * b * 0.25 - b * 0.15, v = rnd(-0.06, 0.06) * a, ch = P(`${-a * 0.5 + v} ${cy}, ${-a * 0.16} ${cy - b * 0.13}, ${a * 0.34} ${cy - b * 0.11}, ${a * 0.52 + v} ${cy + b * 0.03}, ${a * 0.24} ${cy + b * 0.14}, ${-a * 0.26} ${cy + b * 0.13}`); dab(ch, '#c2331f', 0.5); for (let i = 0; i < 4; i++) dab(at('-3.4 0, 0 -1.6, 3.6 0, 0 1.9', ...P([[(-0.36 + i * 0.23 + rnd(-0.05, 0.05)) * a, cy + rnd(-0.05, 0.05) * b]])[0], rnd(0.75, 1.1), r + rnd(-0.6, 0.6)), '#fbe3a6', 0.95); }
+  ink(P(`${-a * 0.62} ${-b * 0.1}, 0 ${-b * 0.16}, ${a * 0.64} ${-b * 0.08}`), 1.5, { c: '#fbd9ab', a: 0.85 });
+  sketch(o, 1.9, { closed: true, gap: 0 }); white(P(`${-a * 0.74} ${b * 0.42}, ${-a * 0.3} ${b * 0.72}`), 2.6, 0.75);
+}
+/** Crumbled feta: broken lumps with corners, a lit top and a grey side, and the dust that falls off them. */
+function feta([x, y], rx, ry, n) {
+  const spot = () => { const t = rnd(0, 6.28), d = Math.sqrt(rnd()); return [x + Math.cos(t) * d * rx, y + Math.sin(t) * d * ry]; };
+  for (let i = 0; i < n * 2.2; i++) { const [u, v] = spot().map((q, j) => q + rnd(-7, 7) * (j ? 0.7 : 1)), k = rnd(0.9, 2.3); dab([[u - k, v + 0.6], [u, v - k], [u + k * 1.2, v], [u, v + k]], '#fffdf3', 0.95); }
+  const L = Array.from({ length: Math.ceil(n * 0.62) }, () => [...spot(), rnd() < 0.3 ? rnd(8, 12.5) : rnd(3.8, 7)]).sort((p, q) => p[1] - q[1]);
+  for (const [u, v, k] of L) {
+    const m = 5 + Math.floor(rnd(0, 3)), r0 = rnd(0, 6), o = Array.from({ length: m }, (_, i) => { const t = r0 + ((i + rnd(-0.25, 0.25)) / m) * 6.283, q = k * rnd(0.68, 1.12); return [u + Math.cos(t) * q * 1.12, v + Math.sin(t) * q * 0.86]; });
+    dab(o.map(([p, q]) => [p + k * 0.2, q + k * 0.42]), '#4b5a1e', 0.5); g.save(); poly(g, o); g.fillStyle = '#fffdf4'; g.fill(); g.clip(); g.globalAlpha = 0.85; g.fillStyle = '#d9cdb0'; poly(g, [[u + k * rnd(-0.3, 0.3), v - k * 0.1], [u + k * 1.3, v - k * 0.5], [u + k * 1.3, v + k * 1.3], [u - k * 0.7, v + k * 1.2]]); g.fill(); g.restore();
+    if (k > 4.6) { ink(corners(o, 1), 1.15, { closed: true, a: 0.72, wob: 0.2, gap: 0.6 }); }
   }
 }
-const arcS = (x, y, a, b) => arc(x, y, a, b, 0, 6);
-
-pic('berry-hibiscus', 640, 800, () => {
-  wall(170, 610, 520, [[540, 330], [570, 470, 13], [500, 210, 9]]); table(585);
-  blossoms(118, 402, 1.05);
-  cup(350, 236, 128, 440, { fill: '#a32c46', deep: '#3f0d1c', after: (T, R, h) => {
-    wash(T(`${-R * 0.72} ${h * 0.4}, 0 ${h * 0.34}, ${R * 0.78} ${h * 0.42}, ${R * 0.68} ${h}, 0 ${h + 8}, ${-R * 0.66} ${h - 4}`), '#5b1428', { a: 0.8, bleed: 16, pool: 0 });
-    iceGaps(T, R, 20, 130, '#5a1226', 16); for (let i = 0; i < 9; i++) { const q = T([[rnd(-0.7, 0.7) * R, rnd(36, 170)]])[0]; wash(round(q[0], q[1], rnd(9, 15), rnd(8, 13), 0, 0.12, 8), '#e08a94', { a: 0.5, bleed: 2, layers: 6, mode: 'screen' }); }
-  }, top: (T, R) => {
-    for (const [a, b, k, r] of [[-86, -8, 1, 0.2], [-44, -18, 1.15, -0.3], [4, -24, 1.3, 0.25], [54, -19, 1.1, -0.15], [92, -7, 0.9, 0.4]]) { const s = at('-24 12, -19 -12, 4 -20, 24 -8, 22 13, 0 18', ...T([[a, b]])[0], k, r); lift(s, '#f7e3df'); wash(s, '#b5405a', { a: 0.6, bleed: 3 }); ink(s, 1.6, { closed: true, a: 0.7 }); ink(at('-19 -12, 0 -3, 24 -8', ...T([[a, b]])[0], k, r), 1.1, { a: 0.5 }); white(at('-14 -6, -2 -11', ...T([[a, b]])[0], k, r), 3, 0.8); }
-    rim(T, R);
-  } });
-}, { seed: 21 });
-
-pic('mexican-mocha', 640, 800, () => {
-  wash('90 90, 330 50, 560 100, 590 340, 560 540, 300 560, 70 520, 50 300', '#d9c09b', { a: 0.55, bleed: 14, bloom: 7, dry: 0.4 }); table(570);
-  cup(330, 268, 124, 400, { fill: '#b58763', deep: '#7b4c30', tilt: -0.015, after: (T, R, h) => { iceGaps(T, R, 22, 150, '#6a3c25', 30); iceGaps(T, R, 150, 200, '#8a5a3b', 7); stroke(T([[-R * 0.5, 40], [-R * 0.2, 90], [-R * 0.4, 190]]), '#e6cba8', 13, { a: 0.4, mode: 'source-over', dry: 0.9 }); }, top: (T, R) => { rim(T, R); cream(T, R, 'cocoa'); ink(T(arc(0, 0, R * 1.03, 12, 0.1, 3.05)), 2.4, { gap: 0.3 }); } });
-  for (const [x, y, r] of [[122, 690, -0.3], [176, 722, 0.25], [520, 716, 0.5]]) { const s = at('-34 -18, 24 -24, 36 12, -22 22', x, y, 1, r); lift(s, '#ead3b8'); wash(s, '#6b3820', { a: 0.92, bleed: 2 }); wash(at('-22 22, 36 12, 37 23, -20 34', x, y, 1, r), '#3d1c0f', { a: 0.9, bleed: 1.5 }); sketch(s, 1.8, { closed: true }); ink(at('-20 -9, 16 -13, 23 7, -13 13', x, y, 1, r), 1.2, { closed: true, a: 0.6 }); }
-}, { seed: 33 });
-
-pic('strawberry-matcha', 640, 800, () => {
-  wall(300, 612, 500, [[380, 190], [420, 330, 12], [470, 250], [520, 440, 13], [566, 380]]); wash('60 120, 290 80, 310 480, 70 520, 40 300', '#e9dccb', { a: 0.5, bleed: 12 }); table(560);
-  cup(318, 250, 130, 404, { fill: '#e3bdb0', deep: '#b98a80', after: (T, R, h) => {
-    wash(T(`${-R * 0.86} 118, ${-R * 0.5} 150, ${-R * 0.2} 118, ${R * 0.1} 168, ${R * 0.4} 126, ${R * 0.86} 156, ${R * 0.8} ${h * 0.5}, ${R * 0.7} ${h - 10}, 0 ${h + 8}, ${-R * 0.7} ${h - 8}, ${-R * 0.79} ${h * 0.5}`), '#8aa353', { a: 0.95, bleed: 7, layers: 18 });
-    wash(T(`${-R * 0.6} ${h * 0.7}, ${R * 0.7} ${h * 0.62}, ${R * 0.7} ${h - 6}, 0 ${h + 6}, ${-R * 0.68} ${h - 8}`), '#5d7a35', { a: 0.6, bleed: 14, pool: 0 });
-    for (const s of [`${-R * 0.62} 110, ${-R * 0.66} 170, ${-R * 0.58} 240`, `${R * 0.02} 116, ${-R * 0.03} 190, ${R * 0.04} 226`, `${R * 0.6} 120, ${R * 0.62} 200`]) stroke(T(s), '#efd3c6', 15, { a: 0.5, mode: 'source-over', dry: 1 });
-    iceGaps(T, R, 24, 62, '#a5566a', 11); iceGaps(T, R, 70, 130, '#9a7a62', 8);
-  }, top: (T, R) => { const s = round(...T([[0, 0]])[0], R * 0.98, 12, 0, 0.02); lift(s, '#f8e4db'); wash(s, '#e8b9b0', { a: 0.6, bleed: 2 }); rim(T, R); } });
-  for (const [x, y, k, r] of [[120, 668, 1, -0.5], [176, 712, 0.86, 0.7], [540, 706, 0.95, 0.2]]) berry(x, y, k, r);
-}, { seed: 45 });
-function berry(x, y, k, r) {
-  const P = s => at(s, x, y, k, r), b = '-4 44, -26 24, -38 -4, -30 -24, -6 -29, 18 -28, 35 -14, 30 12, 14 34';
-  wash(P('-20 34, 30 28, 70 40, 40 54, -10 52'), '#a88d74', { a: 0.4, bleed: 4, pool: 0 }); lift(P(b)); wash(P(b), '#d1473f', { a: 0.95, bleed: 2 }); wash(P('10 -26, 34 -12, 28 14, 4 40, 14 6'), '#8f1f2a', { a: 0.6, bleed: 5, pool: 0 }); white(P('-24 -10, -20 6'), 5, 0.6);
-  for (let i = 0; i < 13; i++) { const q = P([[rnd(-24, 22), rnd(-18, 26)]])[0]; ink([[q[0], q[1]], [q[0] + 1, q[1] + 4]], 1.8, { c: '#f7dfae', over: 0, wob: 0 }); }
-  sketch(P(b), 1.8, { closed: true }); for (const [a, l] of [[-2.7, 24], [-2.1, 27], [-1.5, 24], [-0.8, 28], [-0.3, 22]]) { const u = at(`0 0, ${l * 0.5} -6, ${l} -2, ${l * 0.5} 5`, ...P([[0, -28]])[0], k, a + r); wash(u, '#6f8f45', { a: 0.95, bleed: 1.4, layers: 8 }); ink(u, 1.1, { closed: true, a: 0.7 }); }
+/** Microgreen: the stem lies across the toast and both leaves are joined to the end of it. */
+function sprout(stem, k = 1, r = 0) {
+  if (stem.length > 3) stem = [stem[0], stem[1].map((v, i) => (v + stem[2][i]) / 2), stem[stem.length - 1]];
+  const q = curve(stem, false, 4), n = q.length, e = q[n - 1], d = q[n - 4] ?? q[0], t = Math.atan2(e[1] - d[1], e[0] - d[0]);
+  ink(stem.map(([x, y]) => [x + 2, y + 3]), 3, { c: '#4c5a20', a: 0.35, wob: 0, over: 0, gap: 0 }); ink(stem, 4.6 * k, { c: '#55662c', a: 0.95, wob: 0, over: 0, gap: 0, taper: 0.05 }); ink(stem, 2.7 * k, { c: '#eef0cf', a: 1, wob: 0, over: 0, gap: 0, taper: 0.05 });
+  for (const s of [-1, 1]) { const P = z => at(z, e[0], e[1], k, t + s * (0.62 + r * 0.2)), leaf = P(s < 0 ? '-1 0, 5 -8, 14 -12, 23 -9, 26 -1, 20 6, 9 5' : '-1 0, 8 -6, 19 -8, 26 -2, 24 8, 14 12, 5 7'), dark = (e[0] + e[1] + s) % 3 < 0.8; dab(leaf.map(([x, y]) => [x + 2.5, y + 4]), '#48561c', 0.45); body(leaf, dark ? '#4f7a3a' : '#7da24e', { base: '#dbe6b4', line: 1.4, edge: 0.2, gap: 0, bleed: 1 }); ink(P(s < 0 ? '2 -1, 12 -4, 22 -3' : '2 0, 13 1, 22 2'), 0.9, { a: 0.5, over: 0, wob: 0.2 }); }
 }
-
-pic('horchata', 640, 800, () => {
-  wall(60, 580, 500, [[96, 420, 13], [130, 260], [168, 350], [520, 210], [552, 380, 13]]);
-  // the round brass mirror, off centre and cut by the cup
-  const m = round(330, 196, 142, 146, 0.1, 0.012, 16); lift(m, '#f7efe2'); wash(m, '#e7dcc8', { a: 0.5, bleed: 3 }); ink(m, 9, { c: '#bd8c36', closed: true, wob: 1.2, gap: 0, a: 0.9 }); ink(m, 1.4, { closed: true, a: 0.6 }); logo(352, 176, 84, '#a5683a'); table(590);
-  cup(322, 330, 120, 368, { fill: '#cba67c', deep: '#94683f', sticker: false, after: (T, R, h) => {
-    iceGaps(T, R, 60, 190, '#6d4427', 20); const f = `${-R * 0.95} 14, ${-R * 0.4} 20, ${R * 0.4} 20, ${R * 0.95} 14, ${R * 0.9} 62, ${R * 0.5} 74, ${R * 0.1} 64, ${-R * 0.3} 80, ${-R * 0.89} 62`; lift(T(f), '#fdf7ea', 3); wash(T(f), '#e2cfb2', { a: 0.5, bleed: 5 });
-  }, top: (T, R) => { const s = round(...T([[0, 0]])[0], R * 0.98, 14, 0, 0.02); lift(s, '#fffaf0'); wash(s, '#e6d5bb', { a: 0.5, bleed: 2 }); const [q] = T([[0, 0]]); spatter(q[0] - 8, q[1], 58, '#8a4c22', 60, 2.6); rim(T, R); } });
-  for (const [x, y, r] of [[128, 704, 0.12], [150, 724, -0.1]]) { const s = at('-74 -9, 0 -12, 74 -8, 76 9, 0 12, -72 9', x, y, 1, r); lift(s); wash(s, '#a9622f', { a: 0.9, bleed: 2 }); stroke(at('-70 5, 0 7, 70 5', x, y, 1, r), '#5e2c14', 5, { a: 0.6 }); sketch(s, 1.7, { closed: true }); ink(at('-72 -2, 10 -4, 70 -1', x, y, 1, r), 1, { a: 0.6 }); }
-}, { seed: 52 });
-
-pic('caramel-crumble', 640, 800, () => {
-  wash('110 120, 360 60, 560 130, 600 380, 540 590, 280 610, 80 560, 60 330', '#a9bfa9', { a: 0.55, bleed: 15, bloom: 7, dry: 0.42 }); table(600);
-  stroke([[362, 330], [408, 170], [432, 74]], '#2f2723', 17, { a: 0.95, dry: 0.02, mode: 'source-over' }); ink([[352, 330], [399, 168], [423, 72]], 1.4); white([[370, 280], [412, 130]], 2.4, 0.5);
-  cup(316, 272, 126, 412, { fill: '#d9a86c', deep: '#a8703a', tilt: 0.012, after: (T, R) => { iceGaps(T, R, 30, 190, '#9c6030', 24); for (const s of [`${-R * 0.8} 30, ${-R * 0.72} 120, ${-R * 0.76} 170`, `${-R * 0.1} 20, ${-R * 0.2} 80, ${-R * 0.1} 140`, `${R * 0.5} 24, ${R * 0.42} 110`]) stroke(T(s), '#fbf0dc', 17, { a: 0.6, mode: 'source-over', dry: 1 }); }, top: (T, R) => { rim(T, R); cream(T, R, 'crumble'); ink(T(arc(0, 0, R * 1.03, 12, 0.1, 3.05)), 2.4, { gap: 0.3 }); } });
-}, { seed: 61 });
-
-pic('latte', 640, 800, () => {
-  wash('-20 -20, 660 -20, 660 820, -20 820', '#a58a70', { a: 0.55, bleed: 6, bloom: 8, dry: 0.4 });
-  for (let i = 0; i < 34; i++) { const y = rnd(-120, 860), x = rnd(-60, 420); stroke([[x, y], [x + 130, y + rnd(26, 44)], [x + rnd(220, 340), y + rnd(66, 96)]], '#765a43', rnd(3, 13), { a: 0.26, dry: 1 }); }
-  wash(round(352, 446, 262, 268), '#5d4534', { a: 0.55, bleed: 16, pool: 0 });
-  const h = '96 340, 60 318, 24 322, 10 356, 22 388, 62 404, 104 396'; lift(h, '#fdfaf4'); wash('30 372, 60 386, 104 380, 104 398, 60 406, 24 390', '#9fb0b8', { a: 0.6, bleed: 4 }); sketch(h, 2.4);
-  const o = round(330, 420, 256, 260, 0, 0.012, 18), i = round(332, 424, 226, 230, 0, 0.014, 18);
-  lift(o, '#fdfaf4'); wash('560 330, 588 420, 566 540, 480 640, 360 682, 440 640, 530 560, 560 440', '#a9b6bb', { a: 0.6, bleed: 7 }); lift(i, '#f0d9b4'); wash(i, '#b97634', { a: 0.95, bleed: 3, layers: 20, bloom: 7 }); wash('120 330, 160 240, 260 200, 380 196, 280 230, 180 310, 140 420, 150 520, 116 440', '#7d4417', { a: 0.6, bleed: 9, pool: 0 }); wash('190 590, 300 640, 430 620, 520 540, 470 630, 340 662, 230 636', '#7d4417', { a: 0.55, bleed: 9, pool: 0 });
-  // the pour: pairs of petals dragged up through the middle, none of them matching
-  const milk = '#fdf3e0', petals = ['312 588, 262 552, 196 520, 152 486, 160 462, 214 468, 270 492, 304 540', '318 560, 372 536, 440 522, 494 500, 480 478, 420 474, 356 498, 322 530', '306 520, 256 476, 190 440, 150 408, 164 382, 220 390, 278 420, 308 470', '318 500, 356 450, 430 430, 510 414, 516 388, 458 380, 376 398, 324 450', '308 452, 262 404, 200 374, 160 346, 172 324, 230 330, 284 360, 312 404', '320 430, 362 380, 432 356, 500 342, 500 316, 440 314, 366 334, 324 384', '312 392, 276 344, 224 314, 196 286, 226 276, 278 296, 312 340', '320 372, 346 326, 404 300, 456 288, 442 268, 384 272, 338 300', '316 330, 304 284, 324 246, 356 226, 372 238, 350 268, 326 300'];
-  for (const p of petals) { const q = pts(p); wash(q, '#e2b579', { a: 1, bleed: 3, mode: 'source-over', layers: 8 }); lift(q.map(([x, y]) => [x + (322 - x) * 0.09, y + (440 - y) * 0.03]), milk, 0.5); const mid = q.slice(1, 4), back = q.slice(4, 7); for (const t of [0.25, 0.5, 0.72]) { const l = mid.map((a, j) => { const b = back[Math.min(back.length - 1, back.length - 1 - j)] ?? back[0]; return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]; }); stroke([q[0], ...l], '#c98f4c', rnd(3, 7), { a: 0.55, dry: 0.7 }); } ink(q, 1.2, { a: 0.35, c: '#7a431b', closed: true, gap: 1.4 }); }
-  stroke('296 640, 312 560, 314 440, 318 320, 326 240', '#9a5a24', 7, { a: 0.8, dry: 0.3 }); spatter(330, 430, 210, '#5f3010', 90, 2);
-  sketch(o, 2.8, { closed: true, gap: 0.3 }); ink(i, 1.8, { closed: true, a: 0.7, gap: 0.5 }); white(arc(330, 424, 240, 244, 3.5, 4.3), 7, 0.9);
-}, { seed: 70 });
-
-function sprout(x, y, k = 1) { // microgreen: a pale curly stem and two round leaves
-  const a = rnd(-0.6, 0.6), l = rnd(34, 74) * k, b = rnd(-26, 26), e = at([[0, 0], [b, -l * 0.5], [b * 0.2, -l]], x, y, 1, a + rnd(-1.2, 1.2)), q = curve(e), t = q[q.length - 1]; ink(e, 3 * k, { c: '#e6eac0', a: 1, wob: 0.4, gap: 0 }); ink(e.map(([u, v]) => [u + 1.6, v + 1]), 1, { a: 0.4, c: '#5d7434' });
-  for (const s of [-1, 1]) { const r = rnd(10, 16) * k, z = at(`0 0, ${r * 0.3} ${-r * 0.7}, ${r} ${-r * 0.9}, ${r * 1.5} ${-r * 0.2}, ${r} ${r * 0.5}, ${r * 0.3} ${r * 0.4}`, ...t, 1, s > 0 ? rnd(-0.7, 0.3) : rnd(2.6, 3.7)); lift(z, '#dfe8bd', 0.5); wash(z, rnd() < 0.3 ? '#5f8a45' : '#7fa556', { a: 0.9, bleed: 1.5, layers: 7, bloom: 1 }); ink(z, 1.1, { closed: true, a: 0.65 }); }
+/** Mashed avocado dragged on with a fork: the edge follows the bread but squeezes out where each ridge ends. */
+function avocado(p, rows) {
+  const q = curve(p, true, 6), n = q.length, cx = q.reduce((s, v) => s + v[0], 0) / n, cy = q.reduce((s, v) => s + v[1], 0) / n, f = rnd(0, 6);
+  let d = 0; const edge = q.map(([x, y], i) => { const z = q[(i + 1) % n], l = Math.hypot(x - cx, y - cy); d += Math.hypot(z[0] - x, z[1] - y); const o = 2.6 * Math.sin(d / 7.5 + f) + 1.8 * Math.sin(d / 3.9) + rnd(-0.8, 0.8); return [x + ((x - cx) / l) * o, y + ((y - cy) / l) * o]; });
+  g.save(); poly(g, edge.map(([x, y]) => [x + 1, y + 6])); g.globalAlpha = 0.42; g.fillStyle = '#7a5a26'; g.fill(); g.restore();
+  g.save(); poly(g, edge); g.clip(); g.fillStyle = '#e2e39c'; g.fillRect(0, 0, W, H); wash(p, '#a9bd45', { a: 0.95, bleed: 3, layers: 14, bloom: 5 });
+  for (const r of rows) {
+    const w = rnd(0.7, 1.35), sway = curve(r, false, 26).map(([x, y], i) => [x, y + 3.4 * Math.sin(i * 0.8 + f + w * 9) + rnd(-1.2, 1.2)]), n = sway.length, cut = rnd() < 0.55 ? Math.floor(n * rnd(0.25, 0.7)) : 0;
+    for (const part of cut ? [sway.slice(0, cut), sway.slice(cut).map(([x, y]) => [x + 5, y + rnd(-5, 5)])] : [sway]) { if (part.length < 3) continue; stroke(part.map(([x, y]) => [x, y + 5 * w]), '#5f7722', 8 * w, { a: 0.42, dry: 0.4 }); stroke(part.map(([x, y]) => [x, y - 4 * w]), '#eef1ac', 6 * w, { a: 0.55, dry: 0.7, mode: 'source-over' }); ink(part, 1.8 * w, { c: '#4d5f1c', a: 0.66, gap: 1, wob: 1.4, taper: 0.4 }); }
+  }
+  for (let i = 0; i < 26; i++) { const [x, y] = [rnd(Math.min(...q.map(v => v[0])), Math.max(...q.map(v => v[0]))), rnd(Math.min(...q.map(v => v[1])), Math.max(...q.map(v => v[1])))]; dab(round(x, y, rnd(1, 2), rnd(0.8, 1.4)), '#5a4a1c', 0.45); }
+  g.restore(); ink(edge.filter((_, i) => i % 2 === 0), 2.1, { closed: true, wob: 0.2, gap: 0.1 });
 }
-function tomato(x, y, a, b, r) { const o = round(x, y, a, b, r, 0.04, 10); wash(round(x + 5, y + 9, a, b, r), '#4f5f22', { a: 0.5, bleed: 5, pool: 0 }); lift(o, '#f8d5bd'); wash(o, '#cf3f2b', { a: 0.95, bleed: 2 }); wash(round(x + 3, y + 1, a * 0.66, b * 0.52, r), '#e98a4c', { a: 0.6, bleed: 4, mode: 'source-over' }); ink(at(`${-a * 0.6} 0, 0 ${-b * 0.12}, ${a * 0.62} ${b * 0.05}`, x, y, 1, r), 2, { c: '#f6c592', a: 0.9 }); for (let i = 0; i < 7; i++) { const q = at([[rnd(-0.6, 0.6) * a, rnd(-0.45, 0.45) * b]], x, y, 1, r)[0]; ink([q, [q[0] + 4, q[1] + 2]], 2.4, { c: '#f9dfa6', wob: 0, over: 0 }); } sketch(o, 1.7, { closed: true }); white(at(`${-a * 0.7} ${-b * 0.35}, ${-a * 0.2} ${-b * 0.72}`, x, y, 1, r), 3.4, 0.8); }
-function feta(x, y, r, n) { for (let i = 0; i < n; i++) { const t = rnd(0, 6.28), d = r * Math.sqrt(rnd()), k = rnd(3, 10), p = round(x + Math.cos(t) * d, y + Math.sin(t) * d * 0.7, k, k * 0.8, 0, 0.2, 5); lift(p, '#fffdf6', 0.4); if (k > 5) { ink(p, 1, { closed: true, a: 0.5 }); wash(at(`0 0, ${k} 0, ${k * 0.6} ${k * 0.7}, 0 ${k * 0.7}`, x + Math.cos(t) * d, y + Math.sin(t) * d * 0.7), '#cfc3a6', { a: 0.6, bleed: 1, layers: 4, bloom: 0 }); } } }
-function plate(x, y, a, b) { wash(round(x + 12, y + 24, a * 1.02, b * 1.03), '#8f7355', { a: 0.5, bleed: 12, pool: 0 }); const o = round(x, y, a, b, 0, 0.008, 18); lift(o, '#fefcf8'); wash([[x + a * 0.2, y + b * 0.86], [x + a * 0.8, y + b * 0.5], [x + a * 0.97, y], [x + a * 0.9, y + b * 0.42], [x + a * 0.5, y + b * 0.88], [x, y + b * 0.97]], '#b9b4b0', { a: 0.6, bleed: 6 }); wash(round(x - 10, y + b * 0.1, a * 0.72, b * 0.7), '#ddd6cd', { a: 0.4, bleed: 9, pool: 0.2 }); sketch(o, 2.4, { closed: true, gap: 0.4 }); ink(arc(x, y + 3, a * 0.95, b * 0.94, 0.3, 2.9), 1.2, { a: 0.4, gap: 1 }); }
-
 pic('garden-bloom', 640, 800, () => {
-  wash('-20 60, 300 20, 660 50, 660 760, 320 800, -20 750', '#dcbd8e', { a: 0.6, bleed: 12, bloom: 8, dry: 0.42 }); for (let i = 0; i < 22; i++) { const y = rnd(60, 760), x = rnd(-20, 360); stroke([[x, y], [x + 130, y + rnd(-9, 9)], [x + rnd(200, 300), y + rnd(-14, 14)]], '#b1834c', rnd(2, 8), { a: 0.26, dry: 1 }); }
-  plate(322, 420, 292, 268);
-  const slice = (P, crust, top) => { wash(P(crust).map(([x, y]) => [x + 10, y + 14]), '#a79a8c', { a: 0.55, bleed: 8, pool: 0 }); lift(P(crust), '#fbeed2'); wash(P(crust), '#dba960', { a: 0.85, bleed: 3 }); sketch(P(crust), 2.2, { closed: true }); lift(P(top), '#e3e2a0'); wash(P(top), '#a5b648', { a: 0.95, bleed: 5, layers: 18 }); };
-  const ridges = (rows, x0, x1, y0, dy, sl) => { for (let i = 0; i < rows; i++) { const y = y0 + i * dy + rnd(-3, 3), a = x0 + rnd(-8, 14), b = x1 + rnd(-16, 10); stroke([[a, y], [(a + b) / 2, y + sl * 0.5 + rnd(-6, 6)], [b, y + sl + rnd(-4, 4)]], i % 2 ? '#6f8528' : '#dfe08a', rnd(4, 8), { a: i % 2 ? 0.48 : 0.5, dry: 0.5, mode: i % 2 ? 'multiply' : 'source-over' }); } };
-  const id = s => pts(s);
-  slice(id, '84 372, 78 300, 96 262, 150 236, 236 210, 330 204, 396 226, 420 262, 408 330, 300 372, 150 404, 92 404', '80 364, 76 302, 98 258, 160 232, 240 206, 330 200, 398 224, 418 258, 402 322, 290 358, 150 384'); ridges(9, 96, 396, 246, 15, -10);
-  tomato(196, 262, 44, 25, -0.15); tomato(330, 236, 44, 23, -0.1); tomato(130, 342, 40, 29, -0.35); tomato(268, 306, 40, 27, -0.3); feta(222, 312, 60, 26); for (const [x, y] of [[110, 300], [180, 300], [236, 260], [300, 260], [370, 268], [384, 246], [212, 352]]) sprout(x, y, 0.9);
-  slice(id, '150 570, 144 450, 166 404, 260 366, 370 336, 470 340, 540 376, 566 428, 562 520, 570 598, 548 616, 420 612, 280 620, 168 608', '142 548, 140 452, 160 398, 262 360, 372 330, 474 334, 546 372, 572 432, 562 500, 574 560, 552 586, 420 572, 280 580, 156 584'); ridges(15, 158, 562, 392, 13, -6);
-  tomato(222, 440, 46, 31, -0.3); tomato(376, 402, 50, 34, -0.12); tomato(206, 540, 52, 32, -0.08); tomato(506, 448, 42, 29, -0.15); tomato(424, 548, 52, 27, 0.05); tomato(332, 488, 46, 25, 0.1);
-  feta(318, 466, 74, 44); feta(434, 512, 62, 34); feta(214, 500, 50, 12); feta(382, 566, 60, 14); for (const [x, y] of [[176, 470], [268, 474], [300, 524], [344, 446], [390, 480], [424, 440], [470, 470], [516, 500], [446, 398], [270, 556], [170, 590], [500, 566], [350, 548]]) sprout(x, y, 1); spatter(500, 700, 40, '#5c6b2c', 7, 2.4);
+  wood(); const P = fit(0.575, -20, 0.62, 152), Q = (x, y) => P([[x, y]])[0]; plate(322, 446, 302, 272);
+  const rows = (list) => list.map(([y, x0, x1, dy]) => P([[x0, y], [x0 + (x1 - x0) * 0.3, y + dy * 0.2 + rnd(-6, 6)], [x0 + (x1 - x0) * 0.65, y + dy * 0.6 + rnd(-6, 6)], [x1, y + dy]]));
+  const leafy = (a, k = 1) => sprout(P(a), k, rnd(-1, 1));
+  // back slice
+  wash(P('180 400, 330 440, 330 508, 200 514, 164 494, 156 420'), '#7f736a', { a: 0.7, bleed: 4, pool: 0 });
+  const slab = '166 392, 170 330, 178 272, 214 236, 292 196, 400 160, 520 142, 640 144, 752 164, 806 200, 820 250, 800 330, 500 420, 300 478, 214 490, 182 476, 174 436';
+  body(P(slab), '#e2b36c', { base: '#fdeecf', line: 2.5, shade: [[P('166 392, 176 436, 300 440, 300 486, 200 494, 178 474'), '#b9803c', { a: 0.45, bleed: 4 }]] });
+  avocado(P('172 388, 178 330, 188 276, 222 244, 298 206, 402 170, 520 152, 640 154, 742 173, 794 208, 806 254, 790 330, 500 412, 300 432, 186 432'), rows([[226, 240, 800, -34], [262, 200, 812, -40], [298, 186, 800, -36], [334, 180, 780, -34], [368, 176, 640, -30], [402, 176, 520, -24]]));
+  ink(P('178 442, 230 448, 300 440'), 1.3, { a: 0.6 });
+  tomato(Q(545, 176), 41, 20, -0.08); tomato(Q(322, 224), 43, 19, -0.06); tomato(Q(738, 236), 36, 24, -0.08); feta(Q(600, 232), 44, 14, 22); feta(Q(404, 286), 42, 20, 24); tomato(Q(478, 278), 36, 28, -0.2); tomato(Q(266, 352), 40, 32, -0.2); feta(Q(262, 338), 26, 13, 15); feta(Q(232, 286), 18, 9, 7);
+  leafy('500 214, 470 190, 484 150, 520 148', 0.8); leafy('640 260, 612 214, 636 190, 668 184', 0.95); leafy('770 260, 740 226, 748 188, 772 190', 0.85); leafy('420 250, 372 232, 330 240, 306 262', 0.95); leafy('470 330, 430 292, 384 300, 346 332', 0.9); leafy('566 262, 540 230, 520 236, 500 262', 0.9); leafy('300 236, 256 232, 232 262, 226 300', 0.85);
+  // front slice, resting on the back one
+  wash(P('300 640, 640 650, 1020 660, 1040 560, 1072 640, 1082 720, 1052 770, 980 780, 640 748, 340 766, 290 748, 268 700'), '#7f736a', { a: 0.75, bleed: 4, pool: 0 }); wash(P('300 420, 460 312, 640 262, 860 270, 900 246, 640 226, 420 290, 280 396'), '#4a5518', { a: 0.55, bleed: 5, pool: 0 });
+  const loaf = '286 690, 280 610, 276 548, 288 500, 292 440, 330 404, 420 350, 510 304, 610 274, 740 262, 862 280, 952 314, 1006 356, 1036 414, 1036 490, 1044 566, 1050 640, 1048 700, 1034 736, 990 744, 900 732, 760 718, 640 714, 480 730, 350 738, 306 724';
+  body(P(loaf), '#e2b36c', { base: '#fdeecf', line: 2.7, shade: [[P('290 700, 480 700, 640 690, 900 704, 1048 706, 1040 750, 640 730, 310 744'), '#c08a46', { a: 0.42, bleed: 4 }], [P('1000 700, 1050 640, 1056 740, 990 750'), '#9a6228', { a: 0.55, bleed: 4 }]] });
+  avocado(P('292 660, 288 606, 286 550, 298 502, 302 448, 338 412, 424 360, 514 314, 612 284, 740 272, 856 290, 944 324, 996 364, 1024 420, 1024 490, 1032 566, 1038 640, 1030 690, 940 690, 860 680, 740 670, 640 668, 500 680, 380 682, 304 678'),
+    rows([[330, 500, 960, -14], [362, 420, 1000, -14], [394, 360, 1024, -12], [426, 316, 1024, -10], [458, 302, 1026, -8], [490, 300, 1028, -6], [522, 296, 1030, -4], [554, 288, 1032, 0], [586, 290, 1034, 4], [618, 290, 1036, 8], [648, 292, 1038, 14], [672, 300, 1030, 14]]));
+  for (const c of ['330 700, 480 696, 640 686, 780 690, 1020 712', '360 716, 420 714', '560 704, 650 700, 720 703', '860 716, 940 724']) ink(P(c), 1.1, { a: 0.42, gap: 0.6 }); for (let i = 0; i < 44; i++) { const x = rnd(320, 1020), y = 706 + rnd(-8, 16) + Math.max(0, x - 700) * 0.035; dab(round(...Q(x, y), rnd(0.8, 1.9), rnd(0.7, 1.4)), '#8a5a2a', 0.5); }
+  tomato(Q(708, 346), 48, 30, -0.12); tomato(Q(452, 396), 44, 28, -0.24); tomato(Q(952, 450), 42, 31, 0.06); feta(Q(560, 440), 30, 22, 20); tomato(Q(634, 488), 46, 28, 0.05); feta(Q(626, 470), 36, 14, 18); tomato(Q(398, 574), 52, 31, -0.07); tomato(Q(796, 584), 49, 28, 0.02); feta(Q(806, 528), 48, 15, 28); feta(Q(626, 590), 26, 24, 16); feta(Q(840, 660), 32, 8, 10); feta(Q(372, 470), 13, 8, 4); feta(Q(890, 500), 24, 12, 10); feta(Q(500, 520), 28, 12, 12);
+  for (const [a, k] of [['420 520, 480 470, 470 404, 486 372', 0.95], ['640 420, 690 400, 700 356, 712 322', 1], ['560 480, 540 440, 500 424, 456 436', 1], ['700 470, 760 440, 836 452, 868 470', 1], ['800 380, 836 370, 856 330, 858 300', 1.05], ['600 560, 596 500, 640 440, 716 420, 748 400', 1.05], ['330 650, 380 604, 440 610, 372 640', 0.95], ['520 600, 560 560, 540 536, 520 540', 1], ['640 540, 700 520, 716 480, 720 462', 0.95], ['900 380, 950 430, 990 480, 950 520, 938 600, 906 640', 1.1], ['470 640, 440 590, 420 560, 430 536', 1], ['690 640, 696 590, 730 600, 752 594', 0.9], ['290 520, 370 490, 430 470, 440 500, 450 472', 0.85], ['520 660, 560 640, 590 640', 0.8], ['980 560, 1010 548, 1040 544', 0.75]]) leafy(a, k);
+  for (const [x, y] of [[250, 700], [1010, 770], [700, 790]]) dab(round(...Q(x, y), 3, 1.8, 0.5), '#5c7a35', 0.9);
 }, { seed: 83 });
 
+/** Ruffled lettuce edge between two lines, folded over itself. */
+function lettuce(top, low, c = '#6b9a3c', folds = 9) {
+  const t = curve(top, false, 6), l = curve(low, false, 6), f = rnd(0, 6), wav = l.map(([x, y], i) => [x + 2 * Math.sin(i * 0.9 + f), y + 4.5 * Math.sin(i * 0.62 + f) + 2.2 * Math.sin(i * 1.5)]), o = [...t, ...wav.slice().reverse()];
+  g.save(); poly(g, o); g.clip(); g.fillStyle = '#dcebaa'; poly(g, o); g.fill(); wash(o.filter((_, i) => i % 4 === 0), c, { a: 0.95, bleed: 3, bloom: 5 });
+  for (let i = 0; i < folds; i++) { const u = (i + rnd(0.2, 0.8)) / folds, A = t[Math.floor(u * (t.length - 1))], B = wav[Math.min(wav.length - 1, Math.floor((u + rnd(-0.03, 0.05)) * (wav.length - 1)))], m = [(A[0] + B[0]) / 2 + rnd(-7, 7), (A[1] + B[1]) / 2]; wash([A, m, B, [B[0] + rnd(9, 15), B[1] - 1], [m[0] + 9, m[1]], [A[0] + 8, A[1]]], '#2c5a22', { a: 0.6, bleed: 2, layers: 8, pool: 0, bloom: 0 }); stroke([[A[0] - 9, A[1]], [m[0] - 9, m[1]], [B[0] - 8, B[1]]], '#d4e892', 4, { a: 0.5, dry: 0.4, mode: 'source-over' }); ink([A, m, B], 1.3, { c: '#274d1d', a: 0.75, over: 0 }); }
+  g.restore(); ink(wav.filter((_, i) => i % 2 === 0), 2, { c: '#2f4a22', gap: 0.05, wob: 0.2 }); ink(top, 1.2, { a: 0.5 });
+}
+/** Cut face of the bread: pale crumb with holes. */
+const crumb = (P, s, holes) => { body(P(s), '#efd6a4', { base: '#fff8e6', line: 2.3, a: 0.75, bloom: 5 }); for (const [x, y, r] of holes) { const q = round(...P([[x, y]])[0], r, r * 0.66, 0.2, 0.12, 7); dab(q, '#c79a5c', 0.55); if (r > 2.4) ink(q, 0.8, { closed: true, a: 0.5, wob: 0.1 }); } };
+const holes = (x0, y0, x1, y1, n, sp = 14) => Array.from({ length: n }, () => { const t = rnd(0.03, 0.97); return [x0 + (x1 - x0) * t, y0 + (y1 - y0) * t + rnd(-sp, sp), rnd(1, 3)]; });
+function pick(P, x, y0, y1) { twig(P([[x + 4, y0], [x, (y0 + y1) / 2], [x - 4, y1]]), 4.4, 3.8, '#e8cb98'); const q = P([[x - 4, y1]])[0], k = P([[0, 0], [100, 0]]), s = (k[1][0] - k[0][0]) / 62; body(at('-3 6, -4 -22, -6 -40, 1 -52, 7 -42, 5 -22, 4 6', ...q, s), '#e9962a', { base: '#ffe0a0', line: 1.5 }); }
 pic('stacked-club', 640, 800, () => {
-  wash('40 70, 300 40, 600 80, 610 270, 330 250, 50 290', '#a5bbb0', { a: 0.6, bleed: 12 }); for (const [x, y] of [[486, 190], [532, 220], [574, 236]]) stroke([[x, 74], [x + 2, y]], '#a77c4c', 11, { a: 0.65, dry: 0.2 });
-  wash('-20 300, 160 262, 340 250, 520 266, 660 310, 660 790, 330 812, -20 780', '#dcbd90', { a: 0.72, bleed: 9, bloom: 8, dry: 0.4 }); for (let i = 0; i < 22; i++) { const y = rnd(300, 780), x = rnd(-20, 340); stroke([[x, y], [x + 140, y + rnd(-10, 14)], [x + rnd(210, 320), y + rnd(-6, 26)]], '#b1834c', rnd(2, 8), { a: 0.27, dry: 1 }); } ink('6 298, 160 262, 340 250, 520 266, 634 302', 1.6, { a: 0.5, gap: 0.8 });
-  plate(338, 556, 276, 176);
-  const layer = (P, s, c, d, w = 1.8) => { lift(P(s), '#fbf0da'); wash(P(s), c, { a: 0.9, bleed: 2.6 }); if (d) wash(P(s).map(([x, y], i, z) => [x, y + (i > z.length / 2 ? -1 : 6)]), d, { a: 0.3, bleed: 6, pool: 0 }); sketch(P(s), w, { closed: true, gap: 0.3 }); };
-  const leaf = (P, s, c = '#6c9440') => { lift(P(s), '#dfe8ac', 3); wash(P(s), c, { a: 0.95, bleed: 3.4 }); const q = P(s); for (let i = 1; i < q.length / 2 - 1; i++) { const b = q[q.length - 1 - i]; ink([q[i], [(q[i][0] + b[0]) / 2 + rnd(-6, 6), (q[i][1] + b[1]) / 2], b], 1.2, { c: '#33521f', a: 0.55, gap: 0.6 }); wash([q[i], b, [b[0] + 12, b[1] - 2], [q[i][0] + 8, q[i][1] + 4]], '#2f5322', { a: 0.45, bleed: 3, layers: 6, pool: 0 }); } sketch(q, 1.6, { closed: true }); };
-  const half = (x, y, k, rot) => { const P = s => at(s, x, y, k, rot);
-    wash(P('-110 176, 120 206, 206 190, 190 214, 90 236, -90 204'), '#8d8178', { a: 0.55, bleed: 9, pool: 0 });
-    layer(P, '-118 132, -20 158, 118 188, 144 168, 146 146, 20 120, -112 104', '#efd9ad', '#c99a55'); layer(P, '-124 100, -40 116, 70 142, 158 146, 190 120, 196 96, 60 104, -60 84, -122 84', '#e3a196', '#b8605c', 1.5); layer(P, '-104 88, -20 108, 66 128, 110 140, 164 100, 160 84, 40 92, -60 72', '#eeb13c', null, 1.4); leaf(P, '-106 78, -60 64, 0 70, 60 84, 116 92, 150 84, 128 122, 96 108, 60 116, 24 98, -20 100, -60 86, -92 92');
-    layer(P, '-140 46, -40 66, 90 104, 116 118, 186 70, 184 46, 60 46, -60 22, -136 20', '#efdcb2', '#cf9f59'); layer(P, '-128 24, -40 40, 60 60, 130 78, 178 52, 170 26, 40 30, -60 6', '#dfae9c', '#a8564d', 1.4); wash(P('176 36, 196 22, 202 58, 180 84, 160 96, 168 62'), '#a8452f', { a: 0.85, bleed: 3 }); ink(P('176 36, 196 22, 202 58, 180 84, 160 96'), 1.7);
-    wash(P('-60 -2, 0 8, 60 30, 110 40, 60 46, -20 26, -70 14'), '#b3c25a', { a: 0.95, bleed: 4 }); const on = P('-66 0, -40 14, -8 12, 18 0, -6 4, -38 4'); lift(on, '#fdf5f2'); ink(on, 2.2, { closed: true, c: '#8a4b6b' });
-    leaf(P, '-134 -34, -104 -56, -50 -46, 10 -28, 70 -10, 120 -2, 164 -16, 180 0, 150 22, 122 48, 96 26, 60 30, 30 10, -20 6, -60 -16, -98 -14, -124 -2, -142 -16');
-    const t = '-150 -78, -126 -104, -20 -118, 70 -100, 196 -58, 200 -34, 160 30, 148 40, 60 6, -40 -30, -146 -52'; lift(P(t), '#fdf3dc'); wash(P(t), '#f0dbad', { a: 0.9, bleed: 3 }); wash(P('-134 -88, -20 -112, 70 -94, 184 -54, 140 -12, 40 -44, -60 -68'), '#d99c4b', { a: 0.6, bleed: 11, bloom: 5, dry: 0.5 }); wash(P('150 -4, 196 -50, 200 -34, 160 32, 148 40'), '#b9762f', { a: 0.85, bleed: 2 }); sketch(P(t), 2.4, { closed: true }); ink(P('-148 -76, -60 -60, 40 -34, 146 -2, 196 -56'), 1.4, { a: 0.6 }); for (let i = 0; i < 26; i++) { const q = P([[rnd(-130, 130), 0]])[0], z = P([[0, rnd(-52, -40)]])[0]; const u = rnd(-0.9, 0.95), v = P([[u * 140, -50 + u * 34 + rnd(-6, 16)]])[0]; ink([v, [v[0] + 3, v[1] + 1.5]], 1.5, { a: 0.35, over: 0 }); }
-    ink(P('14 -64, 10 -120, 8 -168'), 4.4 * k, { c: '#dcb985', a: 1 }); ink(P('17 -64, 13 -120, 11 -168'), 1.1, { a: 0.7 }); wash(P('2 -168, 0 -196, 8 -214, 18 -196, 17 -166'), '#e0992a', { a: 1, bleed: 2 }); ink(P('2 -168, 0 -196, 8 -214, 18 -196, 17 -166'), 1.4); };
-  half(452, 398, 0.74, 0.05); half(236, 526, 0.98, 0.04); for (const [x, y] of [[470, 640], [520, 610], [420, 690]]) { wash(round(x, y, 7, 4, rnd(0, 2), 0.2, 6), '#5c7a35', { a: 0.9, bleed: 1.4, layers: 6 }); }
+  wood(); plate(332, 540, 300, 218); const P = fit(0.66, -46, 0.76, 132);
+  // the far half, side on
+  wash(P('640 420, 880 420, 930 400, 972 440, 966 490, 900 506, 760 494, 640 476'), '#7f736a', { a: 0.7, bleed: 4, pool: 0 });
+  body(P('580 240, 890 262, 906 360, 890 466, 640 446, 580 370'), '#4a5a2a', { line: 0 });
+  crumb(P, '620 412, 700 420, 800 434, 898 450, 902 474, 888 482, 780 470, 680 456, 600 440', holes(640, 432, 890, 466, 16, 6));
+  body(P('630 392, 720 412, 820 420, 904 416, 906 440, 890 456, 800 446, 700 430, 624 418'), '#eda394', { base: '#fff0ea', line: 1.7 }); body(P('630 382, 720 396, 850 424, 862 434, 800 436, 700 420, 630 404'), '#f0b02e', { base: '#fff0c0', line: 1.5 });
+  lettuce(P('624 356, 700 368, 780 376, 916 400'), P('630 390, 700 408, 780 428, 860 440, 916 430'), '#5f8f38', 7);
+  crumb(P, '556 288, 640 312, 740 332, 860 346, 916 348, 928 388, 914 424, 860 414, 740 386, 640 362, 566 330', holes(600, 326, 890, 386, 26, 14)); body(P('900 346, 924 350, 930 392, 914 426, 896 420, 904 384'), '#c98a40', { line: 1.6 });
+  body(P('560 276, 660 292, 780 312, 900 322, 912 350, 850 352, 740 338, 640 318, 556 294'), '#eab9a4', { base: '#fff3ec', line: 1.6 }); body(P('770 316, 838 330, 906 336, 910 362, 880 366, 820 350, 768 336'), '#b9452f', { base: '#f6cbb4', line: 1.6 });
+  body(P('600 268, 700 276, 800 294, 872 306, 866 336, 790 326, 690 306, 604 290'), '#bccb5c', { base: '#eff0bc', line: 1.4 }); body(P('690 276, 740 270, 800 284, 814 306, 770 316, 716 308'), '#dc5a34', { base: '#ffd9b8', line: 1.6 });
+  lettuce(P('556 236, 660 236, 780 250, 916 268'), P('520 268, 590 296, 700 300, 790 310, 880 322, 938 322'), '#679a3a', 9);
+  crumb(P, '562 196, 640 200, 760 208, 880 222, 926 226, 924 264, 902 274, 780 262, 660 250, 566 238', holes(590, 220, 890, 246, 24, 12)); body(P('562 198, 584 178, 680 178, 800 188, 922 214, 926 230, 860 222, 740 208, 640 202'), '#e0a557', { base: '#fdebc6', line: 2 }); body(P('900 226, 926 222, 926 264, 904 274'), '#b9762f', { line: 1.6 });
+  pick(P, 748, 192, 118);
+  // the near half: we look at the cut side and one crusted end. Every layer rests on the one below it
+  wash(P('210 540, 400 600, 560 640, 650 560, 700 560, 726 590, 690 650, 580 702, 500 692, 360 650, 220 608, 184 580'), '#7f736a', { a: 0.8, bleed: 4, pool: 0 });
+  body(P('196 320, 596 440, 640 440, 650 540, 566 650, 400 612, 214 556, 192 460'), '#4a5a2a', { line: 0 });
+  body(P('566 630, 604 604, 640 560, 650 600, 590 660, 562 672'), '#c08238', { line: 1.8 });
+  crumb(P, '194 528, 300 560, 420 596, 566 634, 566 672, 540 668, 400 630, 290 600, 206 576', holes(220, 556, 550, 648, 30, 10));
+  body(P('176 508, 230 520, 330 552, 460 588, 586 616, 604 596, 640 560, 648 500, 656 540, 654 612, 626 622, 598 640, 560 646, 420 606, 290 570, 196 540'), '#ee9f94', { base: '#fff0ea', line: 1.9, shade: [[P('580 640, 650 612, 656 540, 630 600'), '#b8545a', { a: 0.5, bleed: 4 }]] }); ink(P('220 532, 340 568, 470 604, 590 630'), 1.1, { a: 0.5, c: '#8f3f45' });
+  body(P('240 528, 340 556, 460 590, 560 606, 590 588, 618 536, 612 570, 594 618, 540 624, 440 604, 330 574, 246 548'), '#f3b22c', { base: '#fff0c0', line: 1.8 });
+  body(P('370 560, 430 566, 486 584, 480 604, 420 598, 366 578'), '#f7e7da', { base: '#fffaf4', line: 1.4 });
+  lettuce(P('180 496, 320 526, 440 556, 590 570'), P('176 534, 240 556, 330 564, 420 584, 500 606, 552 616, 596 592'), '#5d8f38', 11);
+  // middle slice
+  body(P('538 536, 580 512, 630 470, 672 420, 678 440, 664 480, 620 540, 560 590, 540 588'), '#cc8d40', { base: '#fbe0ae', line: 2 });
+  crumb(P, '164 452, 190 458, 300 484, 420 510, 542 536, 548 586, 530 588, 410 560, 290 532, 176 508, 166 480', holes(190, 484, 530, 560, 40, 16));
+  body(P('196 444, 300 460, 420 488, 556 516, 600 500, 640 478, 636 494, 600 520, 556 540, 420 514, 300 490, 190 462'), '#edbcaa', { base: '#fff4ee', line: 1.8 }); ink(P('206 456, 320 480, 440 506, 552 528'), 1.4, { a: 0.65, c: '#a3473e' });
+  body(P('560 490, 610 470, 650 450, 668 484, 650 496, 620 486, 590 512, 560 520'), '#c25a34', { base: '#f9d3b0', line: 1.8 }); ink(P('572 502, 616 478, 652 468'), 2.4, { c: '#f3cfa0', a: 0.8 });
+  body(P('226 424, 320 440, 440 470, 566 494, 566 522, 520 520, 420 500, 310 472, 222 450'), '#bccb58', { base: '#eff0bc', line: 1.6 }); for (const q of [[280, 450], [340, 462], [410, 482], [470, 496], [520, 508]]) dab(round(...P([q])[0], 6, 3, 0.3, 0.2, 7), '#8ea336', 0.6);
+  const on = P('240 416, 270 440, 312 448, 356 436, 372 424, 330 422, 280 412'); body(on, '#f4e6ee', { base: '#fffafc', line: 2.2, lineC: '#7c3f63' }); ink(P('256 420, 290 436, 330 438, 360 426'), 1.2, { c: '#7c3f63', a: 0.7 });
+  lettuce(P('166 318, 300 350, 420 394, 610 438, 640 424'), P('150 398, 196 424, 280 416, 380 434, 470 474, 548 508, 606 490, 660 450'), '#659a39', 14);
+  // top slice, toasted side up
+  body(P('604 424, 628 384, 650 342, 652 364, 640 412, 610 458, 600 464'), '#c07c30', { base: '#fbe0ae', line: 2.2 });
+  crumb(P, '170 278, 280 308, 400 350, 520 394, 606 424, 604 464, 580 460, 520 446, 420 410, 320 370, 230 342, 168 330', [...holes(190, 306, 590, 440, 44, 17), [352, 354, 6]]);
+  body(P('168 280, 176 270, 230 268, 310 260, 414 264, 530 300, 652 342, 640 372, 606 426, 520 396, 400 352, 280 310'), '#f0cf8d', { base: '#fff3d6', line: 2.6, bloom: 5, shade: [[P('230 278, 320 268, 420 276, 530 310, 610 346, 560 380, 440 336, 320 300'), '#cf8a3a', { a: 0.6, bleed: 9, bloom: 4, dry: 0.5 }]] });
+  for (let i = 0; i < 46; i++) { const u = rnd(), v = rnd(0.1, 0.9), a = [190 + u * 420, 276 + u * u * 140 - 6], b = [320 + u * 300, 264 + u * 84]; dab(round(...P([[a[0] + (b[0] - a[0]) * v, a[1] + (b[1] - a[1]) * v]])[0], rnd(0.8, 2), rnd(0.6, 1.3)), '#8f5a22', 0.5); }
+  pick(P, 466, 312, 186);
+  for (const [x, y, r] of [[438, 706, 0.3], [630, 700, 1], [748, 672, 0.2], [760, 690, 0.8], [784, 648, 0.4], [724, 720, 0.1], [832, 568, 0.6]]) dab(at('-6 0, -1 -4, 6 -1, 2 4', ...P([[x, y]])[0], 1, r), '#47662c', 0.95);
 }, { seed: 95 });
