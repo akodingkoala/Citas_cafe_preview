@@ -1,0 +1,40 @@
+{
+  "name": "citas-cafe",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "build:simple": "tsc --noEmit && vite build --mode simple",
+    "preview": "vite preview",
+    "start": "node server/index.mjs",
+    "bookings": "node server/bookings.mjs",
+    "test": "node --test server/reservations.test.mjs",
+    "art": "node art/make.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/nunito": "^6.0.1",
+    "@fontsource/delius": "^6.0.0",
+    "@gsap/react": "^2.1.2",
+    "@hugeicons/core-free-icons": "^4.5.2",
+    "@hugeicons/react": "^1.1.11",
+    "gsap": "^3.15.1",
+    "lucide-react": "^1.96.0",
+    "motion": "^15.0.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@fontsource/gilda-display": "^6.0.1",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "sharp": "^0.35.6",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  },
+  "engines": {
+    "node": ">=22.13"
+  }
+}
