@@ -14,7 +14,7 @@
 html { overflow-x: clip; scroll-behavior: smooth; scroll-padding-top: var(--nav); -webkit-text-size-adjust: 100%; }
 body { margin: 0; overflow-x: clip; background: var(--paper); color: var(--ink); font: 400 17px/1.5 var(--body); -webkit-font-smoothing: antialiased; }
 h1, h2, h3, p, ul, dl, dd, fieldset { margin: 0; padding: 0; }
-ul { list-style: none; } fieldset { border: 0; min-width: 0; } address { font-style: normal; } img { display: block; max-width: 100%; }
+ul { list-style: none; } fieldset { border: 0; min-width: 0; } address { font-style: normal; } img { display: block; max-width: 100%; height: auto; }
 a { color: inherit; text-underline-offset: 4px; text-decoration-thickness: 1px; }
 button, input { font: inherit; color: inherit; }
 :focus-visible { outline: 3px solid var(--brass); outline-offset: 3px; }
